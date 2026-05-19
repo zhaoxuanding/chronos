@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chronos">
+<link rel="manifest" href="data:application/json,{}">
+<title>Chronos</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--text:#c9d1d9;--dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--yellow:#d29922;--red:#f85149;--purple:#a371f7}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;min-height:100dvh}
+.hidden{display:none!important}
+
+/* Login */
+.login-box{max-width:380px;margin:40px auto;padding:40px 24px}
+.login-box h1{text-align:center;font-size:28px;margin-bottom:4px}
+.login-box h1 span{color:var(--accent)}
+.login-box .sub{text-align:center;color:var(--dim);font-size:13px;margin-bottom:24px}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;color:var(--dim);margin-bottom:4px}
+.form-group input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:15px;outline:none}
+.form-group input:focus{border-color:var(--accent)}
+.btn{width:100%;padding:12px;border:none;border-radius:8px;cursor:pointer;font-size:15px;font-weight:600;margin-top:8px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-secondary{background:var(--border);color:var(--text);margin-top:6px}
+.msg{padding:10px;border-radius:6px;margin-bottom:12px;font-size:13px;text-align:center}
+.msg-error{background:#3a1220;color:var(--red)}
+.msg-success{background:#122a1a;color:var(--green)}
+.tabs{display:flex;margin-bottom:20px}
+.tab{flex:1;text-align:center;padding:8px;cursor:pointer;border-bottom:2px solid var(--border);color:var(--dim);font-size:14px;transition:all 0.2s}
+.tab.active{border-bottom-color:var(--accent);color:var(--accent)}
+
+/* App */
+.container{max-width:1400px;margin:0 auto;padding:12px 16px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+header h1{font-size:22px}header h1 span{color:var(--accent)}
+.user-bar{display:flex;align-items:center;gap:8px;font-size:12px}
+.user-bar .username{color:var(--accent);font-weight:600}
+.user-bar a{color:var(--dim);text-decoration:none;font-size:11px;cursor:pointer}
+.user-bar a:hover{color:var(--text)}
+.main-grid{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:hidden}
+.card h3{font-size:13px;color:var(--accent);margin-bottom:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px}
+.task-list{max-height:380px;overflow-y:auto}
+.task-item{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);gap:7px;transition:opacity 0.3s}
+.task-item:last-child{border-bottom:none}
+.task-item.done{opacity:0.5}.task-item.done .task-title{text-decoration:line-through}
+.task-check{width:17px;height:17px;border-radius:50%;border:2px solid var(--dim);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all 0.2s}
+.task-check:hover{border-color:var(--green)}.task-check.checked{background:var(--green);border-color:var(--green);color:var(--bg)}
+.task-info{flex:1;min-width:0}.task-title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-meta{font-size:10px;color:var(--dim);margin-top:1px}
+.pdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}
+.p1{background:var(--red)}.p2{background:var(--yellow)}.p3{background:var(--dim)}.p4{background:var(--border)}
+.task-actions{display:flex;gap:3px;flex-shrink:0}
+.task-actions button{background:none;border:1px solid var(--border);color:var(--dim);font-size:10px;padding:2px 5px;border-radius:4px;cursor:pointer}
+.task-actions button:hover{color:var(--text);border-color:var(--dim)}
+.add-form{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.add-form input,.add-form select{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:5px;font-size:12px;outline:none}
+.add-form input:focus,.add-form select:focus{border-color:var(--accent)}
+.add-form input[type="text"]{flex:1;min-width:100px}.add-form select{width:60px}.add-form input[type="number"]{width:50px}
+.add-form button{background:var(--accent);color:#fff;border:none;padding:5px 12px;border-radius:5px;cursor:pointer;font-size:12px;font-weight:600}
+.timeline{max-height:200px;overflow-y:auto}
+.timeline-item{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:8px}
+.timeline-item:last-child{border-bottom:none}
+.timeline-time{font-size:11px;color:var(--dim);width:90px;flex-shrink:0;font-family:monospace}
+.timeline-bar{flex:1;height:26px;border-radius:5px;display:flex;align-items:center;padding:0 8px;font-size:11px;font-weight:500}
+.timeline-bar.tp1{background:linear-gradient(90deg,#3a1220,#4a1a2a)}.timeline-bar.tp2{background:linear-gradient(90deg,#3a2a10,#4a3a1a)}.timeline-bar.tp3{background:linear-gradient(90deg,#1a2a30,#2a3a40)}.timeline-bar.tp4{background:linear-gradient(90deg,#1a1a20,#2a2a30)}.timeline-bar.empty{background:linear-gradient(90deg,#1a1a20,#1a1a20);color:var(--dim)}
+.block-form{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.block-form select{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px 6px;border-radius:4px;font-size:11px;flex:1}.block-form input{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px 6px;border-radius:4px;font-size:11px;width:75px;outline:none}
+.block-form button{background:var(--green);color:#000;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600}
+.pomo-display{text-align:center;padding:14px 0}
+.pomo-time{font-size:48px;font-weight:700;font-family:monospace;letter-spacing:3px}.pomo-label{font-size:11px;color:var(--dim);margin-top:3px}
+.pomo-controls{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.pomo-controls select{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:5px;font-size:12px}
+.pomo-controls button{padding:6px 16px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:600}
+.btn-start{background:var(--green);color:#000}.btn-pause{background:var(--yellow);color:#000}.btn-reset{background:var(--border);color:var(--text)}
+.pomo-history{font-size:10px;color:var(--dim);margin-top:10px;text-align:center}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stat-box{text-align:center;padding:10px 6px;background:var(--bg);border-radius:5px}
+.stat-val{font-size:24px;font-weight:700}.stat-label{font-size:9px;color:var(--dim);margin-top:1px;text-transform:uppercase}
+@media(max-width:900px){.main-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="page-login">
+<div class="login-box">
+<h1><span>&#x1F551; Chronos</span></h1>
+<p class="sub">自适应日计划助手 · 云端版</p>
+<div id="msg"></div>
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('login')">登录</div>
+  <div class="tab" onclick="switchTab('register')">注册</div>
+</div>
+<div id="form-login">
+  <div class="form-group"><label>用户名</label><input type="text" id="login-user" placeholder="输入用户名" autocomplete="off"></div>
+  <div class="form-group"><label>PIN</label><input type="password" id="login-pin" placeholder="4位数字"></div>
+  <button class="btn btn-primary" onclick="doLogin()">登 录</button>
+</div>
+<div id="form-register" class="hidden">
+  <div class="form-group"><label>用户名</label><input type="text" id="reg-user" placeholder="2-20个字符" autocomplete="off"></div>
+  <div class="form-group"><label>PIN</label><input type="password" id="reg-pin" placeholder="至少4位数字"></div>
+  <div class="form-group"><label>确认 PIN</label><input type="password" id="reg-pin2" placeholder="再输一遍"></div>
+  <button class="btn btn-primary" onclick="doRegister()">注 册</button>
+</div>
+</div>
+</div>
+
+<!-- APP -->
+<div id="page-app" class="hidden">
+<div class="container">
+<header>
+  <h1><span>&#x1F551; Chronos</span></h1>
+  <div class="user-bar">
+    <span id="today-date"></span>
+    <span>|</span><span class="username" id="current-user"></span>
+    <a onclick="logout()">退出</a>
+  </div>
+</header>
+<div class="main-grid">
+  <div class="card">
+    <h3>&#x1F4CB; 任务 <span style="font-size:11px;color:var(--dim);font-weight:normal" id="task-count"></span></h3>
+    <div class="add-form">
+      <input type="text" id="task-input" placeholder="新任务..." onkeydown="if(event.key==='Enter')addTask()">
+      <select id="task-prio"><option value="1">⚡</option><option value="2" selected>🔥</option><option value="3">📋</option><option value="4">💤</option></select>
+      <input type="number" id="task-est" value="30" title="分钟">
+      <button onclick="addTask()">+</button>
+    </div>
+    <div class="task-list" id="task-list"></div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:12px">
+      <h3>&#x23F1;&#xFE0F; 时间线</h3>
+      <div class="timeline" id="timeline"></div>
+      <div class="block-form">
+        <select id="block-task"><option value="">自由时间</option></select>
+        <input type="time" id="block-start" value="09:00"><input type="time" id="block-end" value="10:00">
+        <button onclick="addBlock()">+</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>&#x1F345; 番茄钟</h3>
+      <div class="pomo-display">
+        <div class="pomo-time" id="pomo-display">25:00</div>
+        <div class="pomo-label" id="pomo-task-label">就绪</div>
+        <div class="pomo-controls">
+          <select id="pomo-task"><option value="">选择任务</option></select>
+          <button class="btn-start" onclick="pomodoroAction()" id="pomo-btn">▶ 开始</button>
+          <button class="btn-reset" onclick="resetPomodoro()">↺</button>
+        </div>
+        <div class="pomo-history" id="pomo-history"></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:12px">
+      <h3>&#x1F4CA; 统计</h3>
+      <div class="stat-grid" id="stat-grid"><div class="stat-box"><div class="stat-val" style="color:var(--dim)">...</div><div class="stat-label">加载中</div></div></div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+// ── Turso API Client ──
+const TURSO = {
+  endpoint: "https://chronos-zhaoxuanding.aws-ap-northeast-1.turso.io/v2/pipeline",
+  token: "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3NzkyMDkyODcsImlkIjoiMDE5ZTQxMjMtMjEwMS03NGVjLWI5ZDMtZWZlYTM3ZGNiZTBlIiwicmlkIjoiYjU1NmI5MTktNThhOC00ZTM4LWE3YTItNTczYzJmYTBmY2E4In0.zVaDfa2IayoavYc45X_w54Bi1TnIhgzDs05yzIKs-nZRHlKbGT0JngSN87h853IGJbBAVNomz4u0wQC4dr6ABQ"
+};
+
+async function turso(sql) {
+  const r = await fetch(TURSO.endpoint, {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + TURSO.token, "Content-Type": "application/json" },
+    body: JSON.stringify({ requests: [{ type: "execute", stmt: { sql } }] })
+  });
+  return r.json();
+}
+
+function parseRows(result) {
+  const rows = [];
+  for (const res of result.results || []) {
+    const resp = res.response || {};
+    if (resp.type === "execute" && resp.result) {
+      const { cols, rows: rws } = resp.result;
+      for (const row of rws || []) {
+        const d = {};
+        for (let i = 0; i < row.length; i++) {
+          if (i < (cols || []).length) d[cols[i].name] = row[i].value;
+        }
+        rows.push(d);
+      }
+    }
+  }
+  return rows;
+}
+
+async function query(sql) {
+  const r = await turso(sql);
+  if (r.results && r.results[0] && r.results[0].type === "error") {
+    throw new Error(r.results[0].error.message);
+  }
+  return parseRows(r);
+}
+
+async function execute(sql) {
+  return turso(sql);
+}
+
+// Escape SQL string
+function esc(s) { return (s || "").replace(/'/g, "''"); }
+
+// ── Session ──
+function getSession() {
+  try { return JSON.parse(localStorage.getItem("chronos_session") || "null"); } catch(e) { return null; }
+}
+function setSession(s) { localStorage.setItem("chronos_session", JSON.stringify(s)); }
+function clearSession() { localStorage.removeItem("chronos_session"); }
+
+// ── Auth ──
+async function hashPin(pin) {
+  const enc = new TextEncoder().encode(pin);
+  const hash = await crypto.subtle.digest("SHA-256", enc);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function doLogin() {
+  const u = document.getElementById("login-user").value.trim().toLowerCase();
+  const p = document.getElementById("login-pin").value.trim();
+  if (!u || !p) return showMsg("请填写用户名和PIN", "error");
+  try {
+    const pinHash = await hashPin(p);
+    // Retry up to 3 times for replica consistency
+    for (let i = 0; i < 3; i++) {
+      const rows = await query(`SELECT username, pin_hash FROM users WHERE username='${esc(u)}'`);
+      if (rows.length) {
+        if (rows[0].pin_hash !== pinHash) return showMsg("PIN 错误", "error");
+        setSession({ username: u });
+        showApp();
+        return;
+      }
+      if (i < 2) await new Promise(r => setTimeout(r, 500));
+    }
+    return showMsg("用户不存在", "error");
+  } catch(e) { showMsg("登录失败: " + e.message, "error"); }
+}
+
+async function doRegister() {
+  const u = document.getElementById("reg-user").value.trim().toLowerCase();
+  const p = document.getElementById("reg-pin").value.trim();
+  const p2 = document.getElementById("reg-pin2").value.trim();
+  if (!u || !p) return showMsg("请填写用户名和PIN", "error");
+  if (u.length < 2 || u.length > 20) return showMsg("用户名 2-20 个字符", "error");
+  if (p.length < 4 || !/^\d+$/.test(p)) return showMsg("PIN 至少4位数字", "error");
+  if (p !== p2) return showMsg("两次PIN不一致", "error");
+  try {
+    const existing = await query(`SELECT username FROM users WHERE username='${esc(u)}'`);
+    if (existing.length) return showMsg("用户名已存在", "error");
+    const pinHash = await hashPin(p);
+    await execute(`INSERT INTO users (username, pin_hash) VALUES ('${esc(u)}', '${pinHash}')`);
+    setSession({ username: u });
+    showApp();
+  } catch(e) { showMsg("注册失败: " + e.message, "error"); }
+}
+
+function logout() {
+  clearSession();
+  document.getElementById("page-app").classList.add("hidden");
+  document.getElementById("page-login").classList.remove("hidden");
+}
+
+// ── Init schema ──
+async function initSchema() {
+  await execute(`
+    CREATE TABLE IF NOT EXISTS users (username TEXT PRIMARY KEY, pin_hash TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, description TEXT DEFAULT '', priority INTEGER DEFAULT 2, status TEXT DEFAULT 'todo', estimated_minutes INTEGER DEFAULT 30, actual_minutes INTEGER, energy_level INTEGER DEFAULT 2, created_at TEXT DEFAULT (datetime('now','localtime')), completed_at TEXT, postponed_count INTEGER DEFAULT 0, tags TEXT DEFAULT '', user_id TEXT DEFAULT '');
+    CREATE TABLE IF NOT EXISTS time_blocks (id INTEGER PRIMARY KEY AUTOINCREMENT, task_id INTEGER, block_date TEXT NOT NULL, start_time TEXT NOT NULL, end_time TEXT NOT NULL, planned INTEGER DEFAULT 1, completed INTEGER DEFAULT 0, notes TEXT DEFAULT '', user_id TEXT DEFAULT '');
+    CREATE TABLE IF NOT EXISTS pomodoro_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, task_id INTEGER, start_time TEXT NOT NULL, end_time TEXT, duration_minutes INTEGER DEFAULT 25, completed INTEGER DEFAULT 0, interrupted_reason TEXT DEFAULT '', user_id TEXT DEFAULT '')
+  `).catch(() => {});
+}
+
+// ── UI ──
+function showMsg(text, type) {
+  document.getElementById("msg").innerHTML = `<div class="msg msg-${type}">${text}</div>`;
+}
+
+function switchTab(t) {
+  document.querySelectorAll(".tab").forEach(el => el.classList.toggle("active", (el.textContent === "登录" && t === "login") || (el.textContent === "注册" && t === "register")));
+  document.getElementById("form-login").classList.toggle("hidden", t !== "login");
+  document.getElementById("form-register").classList.toggle("hidden", t !== "register");
+  document.getElementById("msg").innerHTML = "";
+}
+
+function escHtml(s) { return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+// ── Task CRUD ──
+async function addTask() {
+  const t = document.getElementById("task-input").value.trim();
+  if (!t) return;
+  const u = getSession().username;
+  const p = +document.getElementById("task-prio").value;
+  const e = +document.getElementById("task-est").value;
+  await execute(`INSERT INTO tasks (title, priority, estimated_minutes, user_id) VALUES ('${esc(t)}', ${p}, ${e}, '${esc(u)}')`);
+  document.getElementById("task-input").value = "";
+  refresh();
+}
+
+async function markDone(id) {
+  await execute(`UPDATE tasks SET status='done', completed_at=datetime('now','localtime') WHERE id=${id}`);
+  refresh();
+}
+
+async function deleteTask(id) {
+  await execute(`DELETE FROM tasks WHERE id=${id}`);
+  refresh();
+}
+
+async function postponeTask(id) {
+  await execute(`UPDATE tasks SET postponed_count=postponed_count+1 WHERE id=${id}`);
+  refresh();
+}
+
+async function addBlock() {
+  const tid = document.getElementById("block-task").value || "NULL";
+  const s = document.getElementById("block-start").value;
+  const e = document.getElementById("block-end").value;
+  if (!s || !e) return;
+  const u = getSession().username;
+  const today = new Date().toISOString().slice(0, 10);
+  await execute(`INSERT INTO time_blocks (task_id, block_date, start_time, end_time, user_id) VALUES (${tid}, '${today}', '${s}', '${e}', '${esc(u)}')`);
+  refresh();
+}
+
+// ── Pomodoro ──
+let pomoInterval = null, pomoSeconds = 25 * 60, pomoRunning = false;
+
+function pomodoroAction() {
+  if (pomoRunning) { interruptPomodoro(); return; }
+  const tid = document.getElementById("pomo-task").value;
+  if (!tid) return alert("请选择任务");
+  pomoRunning = true; pomoSeconds = 25 * 60;
+  document.getElementById("pomo-btn").textContent = "⏸ 中断";
+  document.getElementById("pomo-btn").className = "btn-pause";
+  document.getElementById("pomo-task-label").textContent = "番茄钟进行中...";
+  updatePomoDisplay();
+  pomoInterval = setInterval(() => {
+    pomoSeconds--;
+    updatePomoDisplay();
+    if (pomoSeconds <= 0) finishPomodoro(tid);
+  }, 1000);
+}
+
+function updatePomoDisplay() {
+  const m = Math.floor(pomoSeconds / 60), s = pomoSeconds % 60;
+  document.getElementById("pomo-display").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  document.getElementById("pomo-display").style.color = pomoSeconds < 60 ? "var(--red)" : "var(--green)";
+}
+
+async function finishPomodoro(tid) {
+  clearInterval(pomoInterval);
+  pomoRunning = false;
+  const u = getSession().username;
+  await execute(`INSERT INTO pomodoro_sessions (task_id, start_time, completed, user_id) VALUES (${tid}, datetime('now','localtime'), 1, '${esc(u)}')`);
+  resetPomodoro();
+  refresh();
+}
+
+function interruptPomodoro() {
+  clearInterval(pomoInterval);
+  pomoRunning = false;
+  document.getElementById("pomo-btn").textContent = "▶ 开始";
+  document.getElementById("pomo-btn").className = "btn-start";
+  document.getElementById("pomo-task-label").textContent = "已中断";
+  document.getElementById("pomo-display").style.color = "var(--text)";
+  refresh();
+}
+
+function resetPomodoro() {
+  clearInterval(pomoInterval);
+  pomoRunning = false; pomoSeconds = 25 * 60;
+  document.getElementById("pomo-display").textContent = "25:00";
+  document.getElementById("pomo-display").style.color = "var(--text)";
+  document.getElementById("pomo-btn").textContent = "▶ 开始";
+  document.getElementById("pomo-btn").className = "btn-start";
+  document.getElementById("pomo-task-label").textContent = "就绪";
+}
+
+// ── Render ──
+function renderTasks(tasks) {
+  const el = document.getElementById("task-list");
+  const active = tasks.filter(t => t.status === "todo");
+  document.getElementById("task-count").textContent = `(${active.length})`;
+  let h = "";
+  for (const t of tasks) {
+    const done = t.status === "done";
+    h += `<div class="task-item ${done ? "done" : ""}">
+      <div class="task-check ${done ? "checked" : ""}" onclick="${done ? "" : "markDone(" + t.id + ")"}">${done ? "✓" : ""}</div>
+      <div class="task-info"><div class="task-title">${escHtml(t.title)}</div>
+        <div class="task-meta"><span class="pdot p${t.priority}"></span>${t.estimated_minutes}m${t.postponed_count > 0 ? ` <span style="color:var(--yellow)">推迟${t.postponed_count}次</span>` : ""}</div></div>
+      ${!done ? `<div class="task-actions"><button onclick="postponeTask(${t.id})">⏸</button><button onclick="deleteTask(${t.id})" style="color:var(--red)">✕</button></div>` : ""}</div>`;
+  }
+  if (!tasks.length) h = `<div style="color:var(--dim);padding:16px;text-align:center">暂无任务</div>`;
+  el.innerHTML = h;
+}
+
+function renderTimeline(blocks) {
+  let h = "";
+  for (const b of blocks) {
+    h += `<div class="timeline-item"><div class="timeline-time">${b.start_time}-${b.end_time}</div><div class="timeline-bar ${b.task_priority ? "tp" + b.task_priority : "empty"}">${b.task_title || "自由时间"}${b.completed ? " <span style=\"font-size:10px;color:var(--green)\">✓</span>" : ""}</div></div>`;
+  }
+  if (!blocks.length) h = `<div style="color:var(--dim);padding:16px;text-align:center">暂无时间块</div>`;
+  document.getElementById("timeline").innerHTML = h;
+}
+
+function renderStats(stats) {
+  document.getElementById("stat-grid").innerHTML = `
+    <div class="stat-box"><div class="stat-val" style="color:var(--accent)">${(stats.completion_rate || 0).toFixed(0)}%</div><div class="stat-label">完成率</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:var(--green)">${stats.total_done || 0}</div><div class="stat-label">完成</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:var(--yellow)">${(stats.avg_pomos || 0).toFixed(1)}</div><div class="stat-label">日均🍅</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:var(--purple)">${(stats.active_tasks || 0)}</div><div class="stat-label">活跃</div></div>`;
+}
+
+function populateSelects(tasks) {
+  const active = tasks.filter(t => t.status === "todo");
+  let o = `<option value="">选择任务</option>`;
+  for (const t of active) o += `<option value="${t.id}">#${t.id} ${escHtml(t.title)}</option>`;
+  document.getElementById("block-task").innerHTML = o;
+  document.getElementById("pomo-task").innerHTML = o;
+}
+
+// ── Refresh ──
+async function refresh() {
+  const u = getSession().username;
+  document.getElementById("current-user").textContent = u;
+  document.getElementById("today-date").textContent = new Date().toLocaleDateString("zh-CN", { weekday: "long", month: "long", day: "numeric" });
+
+  try {
+    // Tasks
+    const tasks = await query(`SELECT * FROM tasks WHERE user_id='${esc(u)}' ORDER BY CASE WHEN status='todo' THEN 0 ELSE 1 END, priority, id DESC`);
+    renderTasks(tasks);
+    populateSelects(tasks);
+
+    // Time blocks today
+    const today = new Date().toISOString().slice(0, 10);
+    const blocks = await query(`SELECT tb.*, t.title as task_title, t.priority as task_priority FROM time_blocks tb LEFT JOIN tasks t ON tb.task_id=t.id WHERE tb.block_date='${today}' AND tb.user_id='${esc(u)}' ORDER BY tb.start_time`);
+    renderTimeline(blocks);
+
+    // Pomodoro count
+    const pomos = await query(`SELECT COUNT(*) as cnt FROM pomodoro_sessions WHERE user_id='${esc(u)}' AND date(start_time)=date('now','localtime') AND completed=1`);
+    document.getElementById("pomo-history").innerHTML = `今日: <b style="color:var(--green)">${pomos[0]?.cnt || 0}</b> 🍅`;
+
+    // Stats (14 days)
+    const stats = await query(`
+      SELECT
+        CAST(SUM(CASE WHEN status='done' THEN 1 ELSE 0 END) AS REAL) / MAX(1, COUNT(*)) * 100 as completion_rate,
+        SUM(CASE WHEN status='done' THEN 1 ELSE 0 END) as total_done,
+        CAST(COUNT(DISTINCT (SELECT 1 FROM pomodoro_sessions ps WHERE ps.user_id='${esc(u)}' AND ps.completed=1 AND date(ps.start_time) >= date('now','localtime','-14 days'))) AS REAL) / 14.0 as avg_pomos,
+        SUM(CASE WHEN status='todo' THEN 1 ELSE 0 END) as active_tasks
+      FROM tasks
+      WHERE user_id='${esc(u)}'
+    `);
+    if (stats.length) renderStats(stats[0]);
+  } catch(e) { console.error("refresh error:", e); }
+}
+
+// ── App init ──
+async function showApp() {
+  document.getElementById("page-login").classList.add("hidden");
+  document.getElementById("page-app").classList.remove("hidden");
+  await initSchema();
+  await refresh();
+  setInterval(refresh, 5000);
+}
+
+// ── Startup ──
+(async () => {
+  const session = getSession();
+  if (session && session.username) {
+    await showApp();
+  } else {
+    document.getElementById("page-app").classList.add("hidden");
+    document.getElementById("page-login").classList.remove("hidden");
+  }
+})();
+</script>
+</body>
+</html>
